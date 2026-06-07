@@ -1,0 +1,34 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: infralens
+  namespace: infralens
+  labels:
+    app: infralens
+  annotations:
+    # Keep SSE connections alive through Traefik for up to 30 minutes.
+    # Without this, Traefik kills idle connections after ~60s,
+    # dropping the progress stream mid-gather on large environments.
+    traefik.ingress.kubernetes.io/router.middlewares: ""
+    ingress.kubernetes.io/proxy-read-timeout: "1800"
+    ingress.kubernetes.io/proxy-send-timeout: "1800"
+    traefik.ingress.kubernetes.io/preserve-host: "true"
+    # Disable buffering so SSE events stream through immediately
+    traefik.ingress.kubernetes.io/buffering: |
+      maxRequestBodyBytes = 0
+      memRequestBodyBytes = 0
+      maxResponseBodyBytes = 0
+      memResponseBodyBytes = 0
+      retryExpression = ""
+spec:
+  rules:
+  - host: "infralens.init0xff.com"
+    http:
+      paths:
+      - pathType: Prefix
+        path: "/"
+        backend:
+          service:
+            name: infralens-svc
+            port:
+              number: 8743

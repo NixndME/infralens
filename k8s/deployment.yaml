@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: infralens-app
+  namespace: infralens
+  labels:
+    app: infralens
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: infralens
+  template:
+    metadata:
+      labels:
+        app: infralens
+    spec:
+      restartPolicy: Always
+      containers:
+      - name: infralens
+        image: nixndme/infralens:9
+        ports:
+        - containerPort: 8743
+          protocol: TCP
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "256Mi"
+          limits:
+            cpu: "1000m"
+            memory: "512Mi"
+        # All data is in-memory — no volumes needed.
+        # Sessions are isolated per browser tab via sessionStorage.
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 8743
+          initialDelaySeconds: 15
+          periodSeconds: 30
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 8743
+          initialDelaySeconds: 10
+          periodSeconds: 10

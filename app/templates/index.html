@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>InfraLens</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f5f7;--surface:#fff;--surface2:#f5f5f7;--surface3:#e8e8ed;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.05);
+  --text:#1d1d1f;--text2:#6e6e73;--text3:#aeaeb2;
+  --blue:#007aff;--blue-bg:rgba(0,122,255,0.10);
+  --green:#34c759;--green-bg:rgba(52,199,89,0.10);
+  --red:#ff3b30;--red-bg:rgba(255,59,48,0.10);
+  --amber:#ff9500;--amber-bg:rgba(255,149,0,0.10);
+  --radius:12px;
+}
+html{-webkit-font-smoothing:antialiased;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;min-height:100vh;}
+::selection{background:var(--text);color:#fff;}
+nav{position:sticky;top:0;z-index:200;height:52px;background:rgba(245,245,247,0.88);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:8px;}
+.nav-brand{font-size:.82rem;font-weight:600;margin-right:16px;white-space:nowrap;}
+.nav-tab{font-size:.76rem;font-weight:500;color:var(--text2);padding:5px 12px;border-radius:7px;border:none;background:none;cursor:pointer;transition:all .15s;white-space:nowrap;display:flex;align-items:center;gap:5px;}
+.nav-tab:hover{background:rgba(0,0,0,0.05);color:var(--text);}
+.nav-tab.on{background:var(--blue);color:#fff;}
+.nav-tab .tc{font-size:.65rem;opacity:.7;background:rgba(255,255,255,.2);border-radius:20px;padding:1px 5px;}
+.nav-tab:not(.on) .tc{background:rgba(0,0,0,.07);color:var(--text2);opacity:1;}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.nav-privacy{font-size:.7rem;color:var(--green);background:var(--green-bg);border-radius:6px;padding:3px 9px;font-weight:500;}
+.view{display:none;animation:fadeIn .2s ease;}
+.view.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page{max-width:960px;margin:0 auto;padding:40px 24px 80px;}
+.page-wide{max-width:1100px;margin:0 auto;padding:32px 24px 80px;}
+.sh{margin-bottom:28px;}
+.sh-label{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--blue);margin-bottom:5px;}
+.sh-title{font-size:1.7rem;font-weight:600;letter-spacing:-.6px;line-height:1.15;margin-bottom:6px;}
+.sh-sub{font-size:.9rem;color:var(--text2);font-weight:400;max-width:480px;line-height:1.6;}
+.card{background:var(--surface);border-radius:var(--radius);overflow:hidden;}
+.card+.card{margin-top:16px;}
+.form-section{padding:22px 24px;border-bottom:1px solid var(--border2);}
+.form-section:last-child{border-bottom:none;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg.span2{grid-column:1/-1;}
+.fg label{font-size:.72rem;font-weight:600;color:var(--text2);}
+input[type=text],input[type=password],input[type=url]{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 12px;font-family:inherit;font-size:.88rem;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s;}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,122,255,.12);}
+input::placeholder{color:var(--text3);}
+.toggle-row{display:flex;align-items:center;gap:10px;cursor:pointer;}
+.toggle-row span{font-size:.85rem;color:var(--text);font-weight:400;}
+.tog{position:relative;width:36px;height:22px;flex-shrink:0;}
+.tog input{opacity:0;width:0;height:0;}
+.tog-slider{position:absolute;inset:0;background:var(--surface3);border-radius:22px;transition:background .15s;cursor:pointer;}
+.tog-slider::before{content:"";position:absolute;width:17px;height:17px;left:2.5px;bottom:2.5px;background:#fff;border-radius:50%;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.tog input:checked+.tog-slider{background:var(--blue);}
+.tog input:checked+.tog-slider::before{transform:translateX(14px);}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;}
+.res-chip{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 12px;cursor:pointer;transition:all .12s;user-select:none;font-size:.8rem;font-weight:500;}
+.res-chip:hover{border-color:rgba(0,122,255,.3);}
+.res-chip.on{background:var(--blue-bg);border-color:rgba(0,122,255,.35);color:var(--blue);}
+.res-chip input{accent-color:var(--blue);width:13px;height:13px;flex-shrink:0;}
+.chip-ctrl{display:flex;gap:6px;margin-bottom:10px;}
+.btn{font-family:inherit;font-size:.82rem;font-weight:500;border:none;border-radius:9px;cursor:pointer;padding:9px 18px;transition:all .15s;display:inline-flex;align-items:center;gap:6px;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn-blue{background:var(--blue);color:#fff;}
+.btn-blue:hover:not(:disabled){background:#0066dd;}
+.btn-ghost{background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
+.btn-ghost:hover:not(:disabled){border-color:rgba(0,0,0,.15);color:var(--text);}
+.btn-danger{background:var(--red-bg);color:var(--red);}
+.btn-danger:hover:not(:disabled){background:var(--red);color:#fff;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;padding:16px 24px;border-top:1px solid var(--border2);}
+.progress-section{padding:20px 24px;display:none;}
+.progress-section.visible{display:block;}
+.prog-track{height:4px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-bottom:14px;}
+.prog-fill{height:100%;background:var(--blue);border-radius:4px;transition:width .4s ease;width:0%;}
+.prog-fill.pulse{animation:pulse 1s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.log-box{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:12px 14px;font-family:ui-monospace,'SF Mono',monospace;font-size:.72rem;max-height:200px;overflow-y:auto;line-height:1.8;color:var(--text2);}
+.log-ok{color:var(--green);}
+.log-err{color:var(--red);}
+.log-warn{color:var(--amber);}
+.mem-banner{border-radius:9px;padding:12px 16px;font-size:.82rem;margin-top:12px;display:none;align-items:flex-start;gap:10px;line-height:1.5;}
+.mem-banner.visible{display:flex;}
+.mem-banner-warn{background:var(--amber-bg);border:1px solid rgba(255,149,0,.3);color:var(--amber);}
+.mem-banner-crit{background:var(--red-bg);border:1px solid rgba(255,59,48,.3);color:var(--red);}
+.mem-bar-wrap{height:6px;background:rgba(0,0,0,.08);border-radius:4px;overflow:hidden;margin-top:6px;}
+.mem-bar-fill{height:100%;border-radius:4px;transition:width .4s;}
+.alert{border-radius:9px;padding:10px 14px;font-size:.82rem;display:none;align-items:center;gap:8px;margin-top:12px;}
+.alert.visible{display:flex;}
+.alert-ok{background:var(--green-bg);color:var(--green);}
+.alert-err{background:var(--red-bg);color:var(--red);}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);}
+.stat{padding:20px 22px;border-right:1px solid var(--border2);}
+.stat:last-child{border-right:none;}
+.stat-label{font-size:.68rem;font-weight:600;color:var(--text3);margin-bottom:6px;}
+.stat-val{font-size:1.8rem;font-weight:600;letter-spacing:-1px;line-height:1;color:var(--text);}
+.stat-val.blue{color:var(--blue);}
+.stat-val.green{color:var(--green);}
+.stat-val.amber{color:var(--amber);}
+.stat-val.red{color:var(--red);}
+.stat-note{font-size:.7rem;color:var(--text3);margin-top:4px;}
+.chip{display:inline-flex;align-items:center;gap:3px;border-radius:5px;padding:2px 7px;font-size:.7rem;font-weight:600;}
+.chip-green{background:var(--green-bg);color:var(--green);}
+.chip-red{background:var(--red-bg);color:var(--red);}
+.chip-amber{background:var(--amber-bg);color:var(--amber);}
+.chip-blue{background:var(--blue-bg);color:var(--blue);}
+.chip-grey{background:rgba(0,0,0,.06);color:var(--text2);}
+table{width:100%;border-collapse:collapse;}
+thead th{padding:9px 16px;text-align:left;font-size:.67rem;font-weight:600;letter-spacing:.3px;color:var(--text3);background:var(--surface2);border-bottom:1px solid var(--border2);white-space:nowrap;cursor:pointer;user-select:none;}
+thead th:hover{color:var(--text2);}
+tbody td{padding:10px 16px;font-size:.82rem;color:var(--text2);border-bottom:1px solid var(--border2);vertical-align:middle;}
+tbody td:first-child{color:var(--text);font-weight:500;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(0,0,0,.015);}
+tr.expanded td{background:rgba(0,122,255,.03);}
+.td-mono{font-size:.76rem;font-variant-numeric:tabular-nums;}
+.td-total td{font-weight:600;color:var(--text);background:rgba(0,0,0,.015);border-top:1px solid var(--border);}
+.td-total td.green-val{color:var(--green);font-size:.95rem;}
+.bar-wrap{display:flex;align-items:center;gap:7px;}
+.bar-track{width:72px;height:4px;border-radius:4px;background:rgba(0,0,0,.06);overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;}
+.bar-g{background:var(--green);} .bar-a{background:var(--amber);} .bar-r{background:var(--red);}
+.bar-pct{font-size:.73rem;color:var(--text2);min-width:30px;}
+.toolbar{padding:12px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border2);}
+.toolbar-title{font-size:.88rem;font-weight:600;}
+.toolbar-right{margin-left:auto;display:flex;gap:7px;}
+.side-panel{border-left:1px solid var(--border2);background:var(--surface2);}
+.side-inner{padding:20px;}
+.side-label{font-size:.68rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.3px;margin-bottom:10px;}
+.sku-box{background:var(--blue);border-radius:11px;padding:18px;color:#fff;margin-bottom:14px;}
+.sku-box-label{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;opacity:.6;margin-bottom:5px;}
+.sku-box-name{font-size:.95rem;font-weight:600;letter-spacing:-.2px;margin-bottom:2px;}
+.sku-box-part{font-size:.7rem;opacity:.5;margin-bottom:14px;}
+.sku-meter{height:4px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden;margin-bottom:5px;}
+.sku-meter-fill{height:100%;background:rgba(255,255,255,.85);border-radius:4px;}
+.sku-row{display:flex;justify-content:space-between;font-size:.68rem;opacity:.55;}
+.sku-row span:first-child{opacity:1;font-weight:500;}
+.alt-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border2);font-size:.82rem;}
+.alt-row:last-child{border-bottom:none;}
+.alt-name{font-weight:500;color:var(--text);}
+.alt-note{font-size:.7rem;color:var(--text3);margin-top:1px;}
+.sb{border-right:1px solid var(--border2);padding:10px 0;background:var(--surface2);}
+.sb-group{font-size:.62rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;padding:10px 14px 4px;}
+.sb-item{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;cursor:pointer;font-size:.8rem;color:var(--text2);transition:all .1s;}
+.sb-item:hover{background:rgba(0,0,0,.04);color:var(--text);}
+.sb-item.on{background:var(--blue-bg);color:var(--blue);font-weight:500;}
+.sb-item.on .sb-n{color:rgba(0,122,255,.6);}
+.sb-n{font-size:.68rem;color:var(--text3);}
+.sb-sep{height:1px;background:var(--border2);margin:4px 0;}
+.search-bar{padding:9px 14px;border-bottom:1px solid var(--border2);background:var(--surface2);display:flex;gap:7px;align-items:center;}
+.s-input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 11px;font-family:inherit;font-size:.8rem;color:var(--text);outline:none;transition:border-color .12s;}
+.s-input:focus{border-color:var(--blue);}
+.s-input::placeholder{color:var(--text3);}
+.detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:14px 16px 14px 32px;background:rgba(0,122,255,.025);border-bottom:1px solid var(--border2);}
+.dg-key{font-size:.62rem;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--text3);margin-bottom:2px;}
+.dg-val{font-size:.8rem;font-weight:500;color:var(--text);}
+.tfoot{display:flex;align-items:center;justify-content:space-between;padding:9px 18px;border-top:1px solid var(--border2);background:var(--surface2);font-size:.7rem;color:var(--text3);}
+.pager{display:flex;gap:2px;}
+.pg{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;font-size:.72rem;font-weight:600;color:var(--text2);transition:all .1s;}
+.pg:hover{background:rgba(0,0,0,.06);}
+.pg.on{background:var(--blue);color:#fff;}
+.score-area{padding:24px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:22px;}
+.score-ring{position:relative;width:70px;height:70px;flex-shrink:0;}
+.score-ring svg{transform:rotate(-90deg);}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-n{font-size:1.35rem;font-weight:600;letter-spacing:-1px;line-height:1;color:var(--text);}
+.score-d{font-size:.58rem;color:var(--text3);margin-top:1px;}
+.score-meta h3{font-size:.95rem;font-weight:600;letter-spacing:-.2px;margin-bottom:4px;}
+.score-meta p{font-size:.8rem;color:var(--text2);max-width:380px;line-height:1.5;}
+.score-chips{display:flex;gap:5px;margin-top:8px;}
+.finding{display:flex;align-items:flex-start;gap:12px;padding:13px 20px;border-bottom:1px solid var(--border2);transition:background .1s;}
+.finding:hover{background:rgba(0,0,0,.015);}
+.finding:last-child{border-bottom:none;}
+.f-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.82rem;flex-shrink:0;margin-top:1px;}
+.f-icon.red{background:var(--red-bg);} .f-icon.amber{background:var(--amber-bg);} .f-icon.blue{background:var(--blue-bg);} .f-icon.green{background:var(--green-bg);}
+.f-title{font-size:.83rem;font-weight:600;color:var(--text);margin-bottom:2px;}
+.f-desc{font-size:.76rem;color:var(--text2);line-height:1.5;}
+.f-badge{flex-shrink:0;margin-top:2px;}
+.f-link{font-size:.7rem;font-weight:500;color:var(--blue);cursor:pointer;margin-top:4px;display:inline-block;}
+.cloud-health-item{padding:11px 0;border-bottom:1px solid var(--border2);}
+.cloud-health-item:last-child{border-bottom:none;}
+.chi-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+.chi-name{font-size:.8rem;font-weight:600;color:var(--text);}
+.chi-sub{font-size:.67rem;color:var(--text3);}
+.ci-bars{display:flex;gap:8px;}
+.ci-bar-wrap{flex:1;}
+.ci-bar-label{font-size:.6rem;color:var(--text3);margin-bottom:2px;font-weight:500;}
+.hs-div{height:1px;background:var(--border2);margin:14px 0;}
+.ms{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;}
+.ms-key{font-size:.78rem;color:var(--text2);}
+.ms-val{font-size:.78rem;font-weight:600;color:var(--text);}
+.dl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:20px 24px;}
+.dl-card{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:18px;text-align:center;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:7px;}
+.dl-card:hover{border-color:rgba(0,122,255,.35);transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,0,0,.06);}
+.dl-icon{font-size:1.8rem;} .dl-label{font-weight:600;font-size:.88rem;} .dl-desc{font-size:.72rem;color:var(--text2);line-height:1.5;}
+.empty{text-align:center;padding:48px 24px;color:var(--text3);}
+.empty-icon{font-size:2rem;margin-bottom:10px;}
+.empty-text{font-size:.88rem;}
+.spinner{width:18px;height:18px;border:2px solid rgba(0,122,255,.2);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.privacy-note{background:var(--green-bg);border:1px solid rgba(52,199,89,.25);border-radius:9px;padding:10px 14px;font-size:.78rem;color:var(--green);display:flex;align-items:center;gap:8px;margin-bottom:16px;}
+footer{text-align:center;padding:24px;font-size:.72rem;color:var(--text3);border-top:1px solid var(--border2);}
+
+/* success banner */
+.success-banner{background:var(--green-bg);border:1px solid rgba(52,199,89,.3);border-radius:var(--radius);padding:16px 18px;margin-top:14px;display:none;}
+.success-banner.visible{display:block;}
+.success-banner-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.success-banner-icon{font-size:1.2rem;flex-shrink:0;}
+.success-banner-title{font-size:.88rem;font-weight:600;color:var(--green);}
+.success-banner-sub{font-size:.78rem;color:var(--green);opacity:.85;margin-top:1px;}
+.feature-pills{display:flex;gap:8px;flex-wrap:wrap;}
+.feature-pill{display:inline-flex;align-items:center;gap:5px;background:var(--surface);border:1px solid rgba(52,199,89,.4);border-radius:20px;padding:5px 12px;font-size:.78rem;font-weight:500;color:var(--green);cursor:pointer;transition:all .15s;}
+.feature-pill:hover{background:var(--green);color:#fff;}
+
+/* nav dot badge for new tabs */
+.nav-dot{width:7px;height:7px;background:var(--green);border-radius:50%;display:none;flex-shrink:0;}
+.nav-dot.visible{display:inline-block;}
+@keyframes dotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.4)}}
+.nav-dot.pulse{animation:dotPulse .6s ease 3;}
+
+/* progress bar green on complete */
+.prog-fill.complete{background:var(--green);}
+@keyframes progCollapse{from{height:4px;margin-bottom:14px}to{height:0;margin-bottom:0;opacity:0}}
+.prog-track.collapsing{animation:progCollapse .5s ease .8s forwards;}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-brand">InfraLens</div>
+  <button class="nav-tab on" id="tab-gather" onclick="switchTab('gather')">Gather</button>
+  <button class="nav-tab" id="tab-preview" onclick="switchTab('preview');clearDot('preview')" style="display:none">Preview <span class="tc" id="preview-count">0</span><span class="nav-dot" id="dot-preview"></span></button>
+  <button class="nav-tab" id="tab-license" onclick="switchTab('license');clearDot('license')" style="display:none">License Analyzer <span class="nav-dot" id="dot-license"></span></button>
+  <button class="nav-tab" id="tab-health"  onclick="switchTab('health');clearDot('health')"  style="display:none">Health Summary <span class="nav-dot" id="dot-health"></span></button>
+  <div class="nav-right">
+    <span class="nav-privacy">🔒 Private</span>
+    <button class="btn btn-danger" id="reset-btn" onclick="resetAll()" style="display:none;font-size:.75rem;padding:5px 12px;">Reset</button>
+  </div>
+</nav>
+
+<!-- GATHER -->
+<div class="view active" id="view-gather">
+<div class="page">
+  <div class="sh">
+    <div class="sh-label">InfraLens</div>
+    <div class="sh-title">Gather your infrastructure<br/>environment.</div>
+    <div class="sh-sub">Connects to any Morpheus or VME appliance. No data stored anywhere — not on disk, not in a database.</div>
+  </div>
+  <div class="privacy-note">🔒 <span><strong>Fully private.</strong> Data lives in server RAM during gather only, gated by a token only your browser holds. Closing this tab deletes everything. Unlimited environment size supported.</span></div>
+  <div class="card">
+    <div class="form-section">
+      <div class="form-grid">
+        <div class="fg span2"><label>Appliance URL</label><input type="url" id="inp-url" placeholder="https://morpheus.company.com" autocomplete="off"/></div>
+        <div class="fg span2"><label>API Bearer Token</label><input type="password" id="inp-token" placeholder="Paste your API token" autocomplete="off"/></div>
+        <div class="fg">
+          <label style="margin-bottom:8px;">Options</label>
+          <label class="toggle-row" style="margin-bottom:8px;"><label class="tog"><input type="checkbox" id="tog-ssl" checked/><span class="tog-slider"></span></label><span>Verify SSL Certificate</span></label>
+        </div>
+      </div>
+    </div>
+    <div id="conn-alert" class="alert" style="margin:0 24px 16px;"></div>
+    <div class="btn-row" style="border-top:none;padding-top:0;"><button class="btn btn-ghost" onclick="testConn()">Test Connection</button></div>
+    <div id="cloud-preview" style="display:none;padding:0 24px 20px;">
+      <table><thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Status</th><th>Location</th><th>Servers</th></tr></thead><tbody id="cloud-tbody"></tbody></table>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px;">
+    <div class="form-section">
+      <div style="font-size:.88rem;font-weight:600;margin-bottom:12px;">Resources to Gather</div>
+      <div class="chip-ctrl">
+        <button class="btn btn-ghost" style="font-size:.73rem;padding:5px 10px;" onclick="selAll()">Select All</button>
+        <button class="btn btn-ghost" style="font-size:.73rem;padding:5px 10px;" onclick="deselAll()">Deselect All</button>
+      </div>
+      <div class="res-grid" id="res-grid"></div>
+    </div>
+    <div class="progress-section" id="prog-section">
+      <div class="prog-track" id="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+      <div class="log-box" id="log-box"></div>
+    </div>
+    <div id="mem-banner" class="mem-banner">
+      <span id="mem-icon" style="font-size:1.1rem;flex-shrink:0;"></span>
+      <div style="flex:1;">
+        <div id="mem-msg" style="font-weight:600;margin-bottom:2px;"></div>
+        <div id="mem-sub" style="font-size:.76rem;opacity:.85;"></div>
+        <div class="mem-bar-wrap"><div id="mem-bar" class="mem-bar-fill"></div></div>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn btn-blue" id="gather-btn" onclick="startGather()">Start Gather</button></div>
+  </div>
+  <div class="card" id="dl-card" style="margin-top:16px;display:none;">
+    <div class="toolbar"><span class="toolbar-title">Download Report</span></div>
+    <div class="dl-grid">
+      <div class="dl-card" onclick="dl('excel')"><div class="dl-icon">📊</div><div class="dl-label">Excel</div><div class="dl-desc">Multi-sheet .xlsx<br/>All resource types</div></div>
+      <div class="dl-card" onclick="dl('csv')"><div class="dl-icon">📦</div><div class="dl-label">CSV Bundle</div><div class="dl-desc">ZIP of .csv files<br/>One per resource</div></div>
+      <div class="dl-card" onclick="dl('pdf')"><div class="dl-icon">📄</div><div class="dl-label">PDF Report</div><div class="dl-desc">Full tabular report<br/>A4 landscape</div></div>
+    </div>
+  </div>
+
+  <!-- Success banner — appears after gather completes -->
+  <div class="success-banner" id="success-banner">
+    <div class="success-banner-top">
+      <span class="success-banner-icon">✅</span>
+      <div>
+        <div class="success-banner-title" id="success-title">Gather complete</div>
+        <div class="success-banner-sub">Your data is ready. Explore using the features below:</div>
+      </div>
+    </div>
+    <div class="feature-pills">
+      <button class="feature-pill" onclick="switchTab('preview');clearDot('preview')">📋 Inventory Preview</button>
+      <button class="feature-pill" onclick="switchTab('license');clearDot('license')">📊 License Analyzer</button>
+      <button class="feature-pill" onclick="switchTab('health');clearDot('health')">❤️ Health Summary</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- PREVIEW -->
+<div class="view" id="view-preview">
+<div class="page-wide">
+  <div class="sh"><div class="sh-label">Inventory Preview</div><div class="sh-title">Everything gathered,<br/>right here.</div><div class="sh-sub">Browse, search, and filter every resource. Expand any row for full detail.</div></div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:168px 1fr;min-height:520px;">
+      <div class="sb" id="preview-sb"></div>
+      <div style="display:flex;flex-direction:column;overflow:hidden;">
+        <div class="toolbar">
+          <span class="toolbar-title" id="pv-title">Select a resource</span>
+          <span class="chip chip-grey" id="pv-count" style="display:none;"></span>
+          <div class="toolbar-right">
+            <button class="btn btn-ghost" style="font-size:.75rem;padding:6px 12px;" onclick="dl('csv')">CSV</button>
+            <button class="btn btn-ghost" style="font-size:.75rem;padding:6px 12px;" onclick="dl('excel')">Excel</button>
+          </div>
+        </div>
+        <div class="search-bar">
+          <input class="s-input" id="pv-search" placeholder="Search…" oninput="pvSearch(this.value)"/>
+          <span id="pv-result-count" style="font-size:.7rem;color:var(--text3);white-space:nowrap;margin-left:4px;"></span>
+        </div>
+        <div style="overflow-x:auto;flex:1;">
+          <div class="empty" id="pv-empty"><div class="empty-icon">📋</div><div class="empty-text">Select a resource from the sidebar</div></div>
+          <table id="pv-table" style="display:none;"><thead id="pv-thead"></thead><tbody id="pv-tbody"></tbody></table>
+        </div>
+        <div class="tfoot" id="pv-footer" style="display:none;">
+          <span id="pv-footer-text"></span>
+          <div class="pager" id="pv-pager"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- LICENSE -->
+<div class="view" id="view-license">
+<div class="page">
+  <div class="sh"><div class="sh-label">License Analyzer</div><div class="sh-title">Know exactly what<br/>you need.</div><div class="sh-sub">Socket counts from your gathered data. Recommended SKU. Ready for a quote.</div></div>
+  <div class="card" id="lic-card"><div class="empty"><div class="empty-icon"><span class="spinner"></span></div><div class="empty-text">Loading…</div></div></div>
+</div>
+</div>
+
+<!-- HEALTH -->
+<div class="view" id="view-health">
+<div class="page">
+  <div class="sh"><div class="sh-label">Health Summary</div><div class="sh-title">See what needs<br/>attention.</div><div class="sh-sub">Automated findings across all resources. A pre-flight checklist before any migration or go-live.</div></div>
+  <div class="card" id="health-card"><div class="empty"><div class="empty-icon"><span class="spinner"></span></div><div class="empty-text">Loading…</div></div></div>
+</div>
+</div>
+
+<footer>InfraLens v5.0 · Everything local · Nothing stored on disk · Close tab to clear all data</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// STATE
+// Browser holds only a 256-bit token in sessionStorage.
+// The token gates access to data held in server RAM.
+// sessionStorage = tab-scoped = cleared on tab close.
+// ═══════════════════════════════════════════════════════
+let GATHER_SID = null;  // session_id for SSE only (no data)
+let SSE = null;
+
+// Token stored in both a JS variable AND sessionStorage.
+// Zscaler rewrites page URLs on navigation which can disrupt sessionStorage.
+// In-memory variable is always checked first — immune to Zscaler interference.
+let _TOK_CACHE = '';
+function getTok(){
+  if(_TOK_CACHE) return _TOK_CACHE;
+  return sessionStorage.getItem('il_tok') || '';
+}
+function setTok(t){
+  _TOK_CACHE = t || '';
+  if(t) sessionStorage.setItem('il_tok',t);
+  else  sessionStorage.removeItem('il_tok');
+}
+function hasTok(){ return !!(_TOK_CACHE || sessionStorage.getItem('il_tok')); }
+
+// Summary counts cached locally (small, safe to store)
+function getSummary()    { const d=sessionStorage.getItem('il_summary'); return d?JSON.parse(d):null; }
+function setSummary(d)   { sessionStorage.setItem('il_summary',JSON.stringify(d)); }
+function clearSession()  { sessionStorage.removeItem('il_tok'); sessionStorage.removeItem('il_summary'); }
+
+const RESOURCES=[
+  {key:"clouds",label:"Clouds"},{key:"cloudtypes",label:"Cloud Types"},
+  {key:"groups",label:"Groups"},{key:"networks",label:"Networks"},
+  {key:"networkgroups",label:"Net. Groups"},{key:"networkdomains",label:"Net. Domains"},
+  {key:"virtualimages",label:"Virtual Images"},{key:"serviceplans",label:"Service Plans"},
+  {key:"layouts",label:"Layouts"},{key:"instancetypes",label:"Instance Types"},
+  {key:"clusters",label:"Clusters"},{key:"hosts",label:"Hosts"},
+  {key:"instances",label:"Instances"},{key:"apps",label:"Apps"},
+  {key:"datastores",label:"Datastores"},{key:"storagevolumes",label:"Storage Vols."},
+];
+const SB_GROUPS=[
+  {label:"Infrastructure",keys:["clouds","cloudtypes","groups","networks","networkgroups","networkdomains"]},
+  {label:"Compute",       keys:["hosts","instances","clusters","apps"]},
+  {label:"Storage",       keys:["datastores","storagevolumes"]},
+  {label:"Library",       keys:["virtualimages","serviceplans","layouts","instancetypes"]},
+];
+const SB_LABELS=Object.fromEntries(RESOURCES.map(r=>[r.key,r.label]));
+
+let pvResource=null,pvPage=1,pvQuery="",pvSort="",pvDir="asc";
+
+// ── NAV ──────────────────────────────────────────────────
+function switchTab(tab){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('view-'+tab).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('on');
+  if(tab==='preview') buildPreviewSidebar();
+  if(tab==='license') loadLicense();
+  if(tab==='health')  loadHealth();
+}
+function clearDot(tab){
+  const dot=document.getElementById('dot-'+tab);
+  if(dot){dot.classList.remove('visible','pulse');}
+}
+function showDot(tab){
+  const dot=document.getElementById('dot-'+tab);
+  if(dot){dot.classList.add('visible','pulse');}
+}
+function unlockTabs(){
+  ['preview','license','health'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display='inline-flex';
+    showDot(t);
+  });
+  document.getElementById('reset-btn').style.display='inline-flex';
+}
+
+// ── RESOURCE PICKER ───────────────────────────────────────
+(function(){
+  const g=document.getElementById('res-grid');
+  RESOURCES.forEach(r=>{
+    const l=document.createElement('label');
+    l.className='res-chip on';l.dataset.key=r.key;
+    l.innerHTML=`<input type="checkbox" value="${r.key}" checked onchange="toggleChip(this)"/>${r.label}`;
+    g.appendChild(l);
+  });
+})();
+function toggleChip(cb){cb.closest('.res-chip').classList.toggle('on',cb.checked);}
+function selAll(){document.querySelectorAll('.res-chip input').forEach(c=>{c.checked=true;c.closest('.res-chip').classList.add('on');});}
+function deselAll(){document.querySelectorAll('.res-chip input').forEach(c=>{c.checked=false;c.closest('.res-chip').classList.remove('on');});}
+function getSelected(){return[...document.querySelectorAll('.res-chip input:checked')].map(c=>c.value);}
+
+// ── ALERTS / LOGS ─────────────────────────────────────────
+function showAlert(id,type,msg){const e=document.getElementById(id);e.className=`alert alert-${type} visible`;e.innerHTML=msg;}
+function hideAlert(id){document.getElementById(id).className='alert';}
+function appendLog(msg,type){
+  const b=document.getElementById('log-box');
+  const d=document.createElement('div');
+  d.className=type==='error'?'log-err':type==='done'?'log-ok':type==='warning'?'log-warn':'';
+  d.textContent=msg;b.appendChild(d);b.scrollTop=b.scrollHeight;
+}
+
+// ── CONNECTION TEST ───────────────────────────────────────
+async function testConn(){
+  const url=document.getElementById('inp-url').value.trim();
+  const tok=document.getElementById('inp-token').value.trim();
+  if(!url||!tok){showAlert('conn-alert','err','Please enter URL and token.');return;}
+  hideAlert('conn-alert');showAlert('conn-alert','ok','Testing connection…');
+  try{
+    const r=await fetch('/api/ping',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({url,token:tok,verify_ssl:document.getElementById('tog-ssl').checked})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.detail||'Failed');
+    showAlert('conn-alert','ok',`✓ Connected — ${d.cloud_count} cloud${d.cloud_count!==1?'s':''} found.`);
+    if(!d.clouds||!d.clouds.length){document.getElementById('cloud-preview').style.display='none';return;}
+    const tbody=document.getElementById('cloud-tbody');tbody.innerHTML='';
+    d.clouds.forEach(c=>{
+      const sc=c.status==='ok'?'chip-green':c.status==='warning'?'chip-amber':'chip-red';
+      tbody.innerHTML+=`<tr><td class="td-mono">${c.id}</td><td>${esc(c.name)}</td><td>${esc(c.type)}</td><td><span class="chip ${sc}">${esc(c.status)}</span></td><td>${esc(c.location)}</td><td class="td-mono">${c.servers}</td></tr>`;
+    });
+    document.getElementById('cloud-preview').style.display='block';
+  }catch(e){showAlert('conn-alert','err','✗ '+e.message);document.getElementById('cloud-preview').style.display='none';}
+}
+
+// ── GATHER ────────────────────────────────────────────────
+async function startGather(){
+  const url=document.getElementById('inp-url').value.trim();
+  const tok=document.getElementById('inp-token').value.trim();
+  if(!url||!tok){showAlert('conn-alert','err','Please enter URL and token.');return;}
+  const resources=getSelected();
+  if(!resources.length){alert('Select at least one resource.');return;}
+  document.getElementById('log-box').innerHTML='';
+  document.getElementById('mem-banner').className='mem-banner';
+  document.getElementById('success-banner').classList.remove('visible');
+  ['preview','license','health'].forEach(t=>clearDot(t));
+  document.getElementById('prog-fill').style.width='0%';
+  document.getElementById('prog-fill').classList.add('pulse');
+  document.getElementById('prog-section').classList.add('visible');
+  document.getElementById('dl-card').style.display='none';
+  document.getElementById('gather-btn').disabled=true;
+  try{
+    const r=await fetch('/api/gather',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({url,token:tok,
+        verify_ssl:document.getElementById('tog-ssl').checked,
+        resources})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.detail||'Failed to start');
+    GATHER_SID=d.session_id;
+    setTok(d.session_token);  // store the 256-bit token in sessionStorage
+    listenSSE(GATHER_SID);
+  }catch(e){appendLog('✗ '+e.message,'error');document.getElementById('gather-btn').disabled=false;}
+}
+
+let SSE_DONE = false;
+let SSE_RETRIES = 0;
+const SSE_MAX_RETRIES = 20;  // Give up after 20 reconnects (~5 min total)
+
+function listenSSE(sid){
+  if(SSE) SSE.close();
+  SSE_DONE = false;
+  SSE = new EventSource(`/api/progress/${sid}?tok=${encodeURIComponent(getTok())}`);
+
+  SSE.onmessage = ev => {
+    SSE_RETRIES = 0;  // Successful message — reset retry counter
+    const e = JSON.parse(ev.data);
+    if(e.progress >= 0) document.getElementById('prog-fill').style.width = e.progress + '%';
+
+    if(e.type === 'memory_warning'){
+      appendLog(e.message, 'warning');
+      showMemoryBanner('warning', e.used_mb, e.total_mb, e.used_pct);
+    } else if(e.type === 'memory_critical'){
+      appendLog(e.message, 'error');
+      showMemoryBanner('critical', e.used_mb, e.total_mb, e.used_pct);
+      SSE_DONE = true;
+      onGatherDone();
+    } else {
+      appendLog(e.message, e.type);
+      if(e.type === 'done'){
+        SSE_DONE = true;
+        onGatherDone();
+      }
+    }
+  };
+
+  SSE.onerror = () => {
+    SSE.close();
+    if(SSE_DONE) return;  // Gather finished cleanly — ignore
+
+    SSE_RETRIES++;
+    if(SSE_RETRIES > SSE_MAX_RETRIES){
+      appendLog('⚠ Lost connection to gather stream after multiple retries. The gather may still be running on the server — try refreshing.', 'error');
+      document.getElementById('gather-btn').disabled = false;
+      return;
+    }
+
+    // Exponential backoff: 1s, 2s, 4s, 8s, capped at 15s
+    const delay = Math.min(1000 * Math.pow(2, SSE_RETRIES - 1), 15000);
+    appendLog(`Connection dropped — reconnecting in ${Math.round(delay/1000)}s… (attempt ${SSE_RETRIES})`, '');
+    setTimeout(() => {
+      if(!SSE_DONE) listenSSE(sid);
+    }, delay);
+  };
+}
+
+async function onGatherDone(){
+  SSE&&SSE.close();
+  const fill  = document.getElementById('prog-fill');
+  const track = document.getElementById('prog-track') || fill.parentElement;
+
+  // Turn bar green and fill to 100%
+  fill.classList.remove('pulse');
+  fill.style.width = '100%';
+  fill.classList.add('complete');
+
+  // Collapse the progress bar after 1.5s — it's done, no need to keep it
+  setTimeout(()=>{ track.classList.add('collapsing'); }, 1500);
+
+  document.getElementById('gather-btn').disabled = false;
+  document.getElementById('dl-card').style.display = 'block';
+
+  try{
+    const r = await fetch(`/api/summary?tok=${encodeURIComponent(getTok())}`);
+    const counts = await r.json();
+    setSummary(counts);
+    const total = Object.values(counts).reduce((a,b)=>a+b,0);
+    document.getElementById('preview-count').textContent = total;
+    appendLog(`✓ ${total.toLocaleString()} records gathered. Ready.`, 'done');
+
+    // Show success banner with record count
+    const banner = document.getElementById('success-banner');
+    document.getElementById('success-title').textContent =
+      `Gather complete — ${total.toLocaleString()} records collected`;
+    banner.classList.add('visible');
+    banner.scrollIntoView({behavior:'smooth', block:'nearest'});
+
+    unlockTabs();
+  }catch(e){appendLog('✗ Could not fetch summary: '+e.message,'error');}
+}
+
+// ── DOWNLOAD ──────────────────────────────────────────────
+// Use fetch+blob — never navigate the page.
+// window.location.href causes Zscaler to rewrite the URL which can
+// disrupt sessionStorage and break all subsequent API calls.
+async function dl(fmt){
+  const tok=getTok();
+  if(!tok){alert('No active session. Please run a gather first.');return;}
+  try{
+    const r=await fetch(`/api/download/${fmt}?tok=${encodeURIComponent(tok)}`);
+    if(!r.ok){
+      const err=await r.json().catch(()=>({detail:'Download failed'}));
+      alert('Download error: '+(err.detail||r.status));
+      return;
+    }
+    const blob=await r.blob();
+    const ts=new Date().toISOString().slice(0,19).replace(/:/g,'-');
+    const ext=fmt==='excel'?'xlsx':fmt==='csv'?'zip':'pdf';
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download=`infralens_${ts}.${ext}`;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+  }catch(e){ alert('Download failed: '+e.message); }
+}
+
+// ── PREVIEW ───────────────────────────────────────────────
+function buildPreviewSidebar(){
+  const counts=getSummary()||{};
+  const sb=document.getElementById('preview-sb');
+  sb.innerHTML='';
+  SB_GROUPS.forEach(g=>{
+    const gl=document.createElement('div');gl.className='sb-group';gl.textContent=g.label;sb.appendChild(gl);
+    g.keys.forEach(k=>{
+      const c=counts[k]||0;
+      const item=document.createElement('div');item.className='sb-item';item.dataset.key=k;
+      item.innerHTML=`<span>${SB_LABELS[k]||k}</span><span class="sb-n">${c}</span>`;
+      item.onclick=()=>loadPreviewResource(k);
+      sb.appendChild(item);
+    });
+  });
+}
+
+async function loadPreviewResource(key){
+  pvResource=key;pvPage=1;pvQuery='';pvSort='';pvDir='asc';
+  document.getElementById('pv-search').value='';
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.toggle('on',i.dataset.key===key));
+  await fetchPreview();
+}
+
+async function fetchPreview(){
+  if(!pvResource) return;
+  const params=new URLSearchParams({tok:getTok(),page:pvPage,page_size:50,search:pvQuery,sort:pvSort,direction:pvDir});
+  const r=await fetch(`/api/preview/${pvResource}?${params}`);
+  if(!r.ok){appendLog('Preview error: '+(await r.text()),'error');return;}
+  renderPreviewTable(await r.json());
+}
+
+function renderPreviewTable(d){
+  document.getElementById('pv-title').textContent=SB_LABELS[pvResource]||pvResource;
+  const ce=document.getElementById('pv-count');ce.textContent=d.total;ce.style.display='inline-flex';
+  document.getElementById('pv-result-count').textContent=`${d.total} results`;
+  if(!d.records.length){
+    document.getElementById('pv-empty').style.display='block';document.getElementById('pv-table').style.display='none';document.getElementById('pv-footer').style.display='none';
+    document.getElementById('pv-empty').innerHTML='<div class="empty-icon">🔍</div><div class="empty-text">No records found</div>';return;
+  }
+  document.getElementById('pv-empty').style.display='none';document.getElementById('pv-table').style.display='table';document.getElementById('pv-footer').style.display='flex';
+  const cols=d.columns;
+  document.getElementById('pv-thead').innerHTML='<tr><th style="width:24px;"></th>'+cols.map(c=>`<th onclick="pvSortBy('${c}')">${friendlyCol(c)}</th>`).join('')+'</tr>';
+  const tbody=document.getElementById('pv-tbody');tbody.innerHTML='';
+  d.records.forEach(rec=>{
+    const id=rec.id||'';const tr=document.createElement('tr');tr.dataset.id=id;
+    tr.innerHTML=`<td style="color:var(--text3);font-size:.7rem;cursor:pointer;" onclick="toggleDetail(this,'${id}')">▸</td>`+
+      cols.map((c,i)=>{
+        const v=rec[c]!=null?String(rec[c]):'';const display=v.length>60?v.slice(0,60)+'…':v;
+        if(i===0) return `<td>${esc(display)}</td>`;
+        if(c.includes('status')||c.includes('State')||c.includes('powerState')){
+          const sc=v==='ok'||v==='running'||v==='on'||v==='true'?'chip-green':v==='warning'?'chip-amber':v==='error'||v==='off'||v==='false'?'chip-red':'chip-grey';
+          return `<td><span class="chip ${sc}">${esc(v)}</span></td>`;
+        }
+        return `<td class="${c.includes('Id')||c==='id'||c.includes('Memory')||c.includes('Cores')?'td-mono':''}">${esc(display)}</td>`;
+      }).join('');
+    tbody.appendChild(tr);
+  });
+  document.getElementById('pv-footer-text').textContent=`Showing ${(pvPage-1)*50+1}–${Math.min(pvPage*50,d.total)} of ${d.total}`;
+  renderPager(pvPage,Math.ceil(d.total/d.page_size));
+}
+
+async function toggleDetail(cell,id){
+  const tr=cell.parentElement;const next=tr.nextElementSibling;
+  if(next&&next.classList.contains('detail-row')){next.remove();cell.textContent='▸';tr.classList.remove('expanded');return;}
+  cell.textContent='▾';tr.classList.add('expanded');
+  try{
+    const r=await fetch(`/api/preview/${pvResource}/${id}?tok=${encodeURIComponent(getTok())}`);
+    const d=await r.json();const rec=d.record;
+    const keys=Object.keys(rec).filter(k=>rec[k]!==''&&rec[k]!=null).slice(0,16);
+    const detailTr=document.createElement('tr');detailTr.className='detail-row';
+    detailTr.innerHTML=`<td colspan="20" style="padding:0;"><div class="detail-grid">${keys.map(k=>`<div><div class="dg-key">${friendlyCol(k)}</div><div class="dg-val">${esc(String(rec[k]).slice(0,80))}</div></div>`).join('')}</div></td>`;
+    tr.parentElement.insertBefore(detailTr,tr.nextSibling);
+  }catch(_){}
+}
+
+function pvSortBy(col){if(pvSort===col)pvDir=pvDir==='asc'?'desc':'asc';else{pvSort=col;pvDir='asc';}pvPage=1;fetchPreview();}
+let pvTimer=null;
+function pvSearch(val){pvQuery=val;pvPage=1;clearTimeout(pvTimer);pvTimer=setTimeout(fetchPreview,300);}
+
+function renderPager(cur,total){
+  const p=document.getElementById('pv-pager');p.innerHTML='';
+  const pages=[];
+  if(total<=7){for(let i=1;i<=total;i++)pages.push(i);}
+  else{pages.push(1);if(cur>3)pages.push('…');for(let i=Math.max(2,cur-1);i<=Math.min(total-1,cur+1);i++)pages.push(i);if(cur<total-2)pages.push('…');pages.push(total);}
+  pages.forEach(pg=>{const d=document.createElement('div');d.className='pg'+(pg===cur?' on':'');d.textContent=pg;if(typeof pg==='number')d.onclick=()=>{pvPage=pg;fetchPreview();};p.appendChild(d);});
+}
+
+// ── LICENSE ───────────────────────────────────────────────
+async function loadLicense(){
+  const card=document.getElementById('lic-card');
+  card.innerHTML='<div class="empty"><div class="empty-icon"><span class="spinner"></span></div><div class="empty-text">Analyzing…</div></div>';
+  try{
+    const r=await fetch(`/api/sizing?tok=${encodeURIComponent(getTok())}`);
+    if(!r.ok) throw new Error(await r.text());
+    renderLicense(await r.json());
+  }catch(e){card.innerHTML=`<div class="empty"><div class="empty-text" style="color:var(--red);">Error: ${esc(e.message)}</div></div>`;}
+}
+function renderLicense(d){
+  const s=d.summary,rec=d.recommended,alts=d.alternatives||[],physical=d.physical_rows||[],k8s=d.k8s_rows||[];
+  document.getElementById('lic-card').innerHTML=`
+    <div class="stat-row">
+      <div class="stat"><div class="stat-label">Total Hosts</div><div class="stat-val">${s.total_hosts}</div><div class="stat-note">across all clouds</div></div>
+      <div class="stat"><div class="stat-label">Licensable Sockets</div><div class="stat-val green">${s.total_sockets}</div><div class="stat-note">physical + K8s workers</div></div>
+      <div class="stat"><div class="stat-label">K8s Workers</div><div class="stat-val blue">${s.total_k8s_workers}</div><div class="stat-note">${s.total_k8s_clusters} cluster${s.total_k8s_clusters!==1?'s':''}</div></div>
+      <div class="stat"><div class="stat-label">Recommended</div><div class="stat-val" style="font-size:1rem;padding-top:8px;letter-spacing:-.3px;">${rec?rec.name:'N/A'}</div><div class="stat-note">${rec?rec.part:''}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 288px;">
+      <div>
+        <div class="toolbar"><span class="toolbar-title">Socket Breakdown</span><div class="toolbar-right"><button class="btn btn-ghost" style="font-size:.75rem;padding:6px 12px;" onclick="dl('excel')">Export Excel</button></div></div>
+        <table><thead><tr><th>Host Group</th><th>Type</th><th>Zone</th><th>Sockets</th><th>Workers</th><th>Rule</th><th>Lic. Sockets</th></tr></thead>
+        <tbody>
+          ${physical.slice(0,50).map(r=>`<tr><td>${esc(r.name)}</td><td><span class="chip chip-grey">${esc(r.platform||'—')}</span></td><td class="td-mono">${esc(r.zone||'—')}</td><td class="td-mono">${r.sockets}</td><td class="td-mono" style="color:var(--text3);">—</td><td><span class="chip chip-grey">Physical</span></td><td class="td-mono" style="color:var(--green);font-weight:600;">${r.sockets}</td></tr>`).join('')}
+          ${k8s.map(r=>`<tr><td>${esc(r.name)}</td><td><span class="chip chip-grey">K8s</span></td><td class="td-mono">${esc(r.zone||'—')}</td><td class="td-mono" style="color:var(--text3);">—</td><td class="td-mono">${r.workers}</td><td><span class="chip chip-blue">2× workers</span></td><td class="td-mono" style="color:var(--blue);font-weight:600;">${r.lic_sockets}</td></tr>`).join('')}
+          <tr class="td-total"><td colspan="6">Total Licensable Sockets</td><td class="green-val td-mono">${s.total_sockets}</td></tr>
+        </tbody></table>
+        ${s.powered_off_hosts?`<div style="padding:10px 16px;font-size:.75rem;color:var(--amber);background:var(--amber-bg);">⚠ ${s.powered_off_hosts} powered-off host${s.powered_off_hosts!==1?'s':''} included (${s.powered_off_sockets} sockets).</div>`:''}
+      </div>
+      <div class="side-panel"><div class="side-inner">
+        <div class="side-label">Recommendation</div>
+        ${rec?`<div class="sku-box"><div class="sku-box-label">Recommended SKU</div><div class="sku-box-name">${esc(rec.name)}</div><div class="sku-box-part">${esc(rec.part)}</div><div class="sku-meter"><div class="sku-meter-fill" style="width:${rec.usage_pct}%"></div></div><div class="sku-row"><span>${s.total_sockets} of ${rec.limit} sockets</span><span>${rec.usage_pct}%</span></div></div><div style="font-size:.73rem;color:var(--text2);line-height:1.5;margin-bottom:16px;">${rec.headroom} socket${rec.headroom!==1?'s':''} of headroom remaining.</div>`:'<div style="font-size:.82rem;color:var(--text2);margin-bottom:16px;">No matching SKU found.</div>'}
+        <div class="side-label" style="margin-top:16px;">Alternatives</div>
+        ${alts.slice(0,4).map(a=>`<div class="alt-row"><div><div class="alt-name">${esc(a.name)}</div><div class="alt-note">${esc(a.reason||a.note||'')}</div></div><span class="chip ${a.eligible?'chip-green':'chip-red'}">${a.eligible?'OK':'No'}</span></div>`).join('')}
+        <div style="margin-top:20px;"><button class="btn btn-blue" style="width:100%;justify-content:center;padding:10px;" onclick="dl('pdf')">Export PDF Report</button></div>
+      </div></div>
+    </div>`;
+}
+
+// ── HEALTH ────────────────────────────────────────────────
+async function loadHealth(){
+  const card=document.getElementById('health-card');
+  card.innerHTML='<div class="empty"><div class="empty-icon"><span class="spinner"></span></div><div class="empty-text">Analyzing…</div></div>';
+  try{
+    const r=await fetch(`/api/env-review?tok=${encodeURIComponent(getTok())}`);
+    if(!r.ok) throw new Error(await r.text());
+    renderHealth(await r.json());
+  }catch(e){card.innerHTML=`<div class="empty"><div class="empty-text" style="color:var(--red);">Error: ${esc(e.message)}</div></div>`;}
+}
+function renderHealth(d){
+  const score=d.score,ringColor=score>=80?'var(--green)':score>=60?'var(--amber)':'var(--red)';
+  const circum=175.9,offset=circum*(1-score/100);
+  const fi=s=>s==='critical'?'🔴':s==='warning'?'🟡':s==='info'?'🔵':'✅';
+  const fc=s=>s==='critical'?'red':s==='warning'?'amber':s==='info'?'blue':'green';
+  const fk=s=>s==='critical'?'chip-red':s==='warning'?'chip-amber':s==='info'?'chip-blue':'chip-green';
+  document.getElementById('health-card').innerHTML=`
+    <div class="score-area">
+      <div class="score-ring"><svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="28" fill="none" stroke="rgba(0,0,0,.06)" stroke-width="5"/><circle cx="35" cy="35" r="28" fill="none" stroke="${ringColor}" stroke-width="5" stroke-dasharray="${circum}" stroke-dashoffset="${offset}" stroke-linecap="round"/></svg><div class="score-center"><div class="score-n">${score}</div><div class="score-d">/ 100</div></div></div>
+      <div class="score-meta"><h3>${score>=80?'Looking healthy':score>=60?'Needs attention':'Action required'}</h3><p>${d.critical_count} critical · ${d.warning_count} warnings · ${d.passed_count} checks passed.</p><div class="score-chips">${d.critical_count?`<span class="chip chip-red">${d.critical_count} Critical</span>`:''}${d.warning_count?`<span class="chip chip-amber">${d.warning_count} Warning${d.warning_count!==1?'s':''}</span>`:''}${d.info_count?`<span class="chip chip-blue">${d.info_count} Info</span>`:''}${d.passed_count?`<span class="chip chip-green">${d.passed_count} Passed</span>`:''}</div></div>
+      <div style="margin-left:auto;display:flex;gap:7px;align-self:flex-start;padding-top:2px;"><button class="btn btn-ghost" style="font-size:.75rem;padding:6px 12px;" onclick="dl('excel')">Export</button><button class="btn btn-blue" style="font-size:.75rem;padding:6px 12px;" onclick="dl('pdf')">PDF Report</button></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 256px;">
+      <div>
+        <div class="toolbar" style="padding:10px 20px;"><span class="toolbar-title" style="font-size:.85rem;">Findings</span></div>
+        ${d.findings.length?d.findings.map(f=>`<div class="finding"><div class="f-icon ${fc(f.severity)}">${fi(f.severity)}</div><div style="flex:1;"><div class="f-title">${esc(f.title)}</div><div class="f-desc">${esc(f.desc)}</div>${f.resource?`<span class="f-link" onclick="switchTab('preview');loadPreviewResource('${f.resource}')">View in Preview →</span>`:''}</div><span class="chip ${fk(f.severity)} f-badge">${f.severity.charAt(0).toUpperCase()+f.severity.slice(1)}</span></div>`).join(''):'<div class="finding"><div class="f-icon green">✅</div><div><div class="f-title">No issues found</div><div class="f-desc">All checks passed.</div></div></div>'}
+        ${d.passed.map(p=>`<div class="finding"><div class="f-icon green">✅</div><div style="flex:1;"><div class="f-title">${esc(p.title)}</div></div><span class="chip chip-green f-badge">Passed</span></div>`).join('')}
+      </div>
+      <div class="side-panel"><div class="side-inner">
+        <div class="side-label">Cloud Health</div>
+        ${(d.cloud_health||[]).map(c=>`<div class="cloud-health-item"><div class="chi-top"><div><div class="chi-name">${esc(c.name)}</div><div class="chi-sub">${esc(c.type)} · ${c.servers} servers</div></div><span class="chip ${c.status==='ok'?'chip-green':c.status==='warning'?'chip-amber':'chip-red'}">${c.status.charAt(0).toUpperCase()+c.status.slice(1)}</span></div>${c.cpu_pct!=null||c.mem_pct!=null?`<div class="ci-bars">${c.cpu_pct!=null?`<div class="ci-bar-wrap"><div class="ci-bar-label">CPU</div><div class="bar-track" style="max-width:100%;"><div class="bar-fill ${c.cpu_pct>=85?'bar-r':c.cpu_pct>=70?'bar-a':'bar-g'}" style="width:${c.cpu_pct}%"></div></div><div style="font-size:.6rem;color:var(--text3);margin-top:2px;">${c.cpu_pct}%</div></div>`:''}${c.mem_pct!=null?`<div class="ci-bar-wrap"><div class="ci-bar-label">RAM</div><div class="bar-track" style="max-width:100%;"><div class="bar-fill ${c.mem_pct>=85?'bar-r':c.mem_pct>=70?'bar-a':'bar-g'}" style="width:${c.mem_pct}%"></div></div><div style="font-size:.6rem;color:var(--text3);margin-top:2px;">${c.mem_pct}%</div></div>`:''}</div>`:`<div style="font-size:.72rem;color:var(--red);margin-top:4px;">Metrics unavailable</div>`}</div>`).join('')}
+        <div class="hs-div"></div>
+        <div class="side-label">Instances</div>
+        <div class="ms"><span class="ms-key">Running</span><span class="ms-val" style="color:var(--green);">${d.instance_stats.running}</span></div>
+        <div class="ms"><span class="ms-key">Stopped</span><span class="ms-val" style="color:var(--amber);">${d.instance_stats.stopped}</span></div>
+        <div class="ms"><span class="ms-key">No IP</span><span class="ms-val" style="color:var(--red);">${d.instance_stats.no_ip}</span></div>
+        <div class="hs-div"></div>
+        <div class="side-label">Datastores</div>
+        <div class="ms"><span class="ms-key">Healthy</span><span class="ms-val" style="color:var(--green);">${d.datastore_stats.ok}</span></div>
+        <div class="ms"><span class="ms-key">Warning >75%</span><span class="ms-val" style="color:var(--amber);">${d.datastore_stats.warning}</span></div>
+        <div class="ms"><span class="ms-key">Critical >90%</span><span class="ms-val" style="color:var(--red);">${d.datastore_stats.critical}</span></div>
+      </div></div>
+    </div>`;
+}
+
+// ── MEMORY BANNER ────────────────────────────────────
+function showMemoryBanner(level, used_mb, total_mb, pct){
+  const banner = document.getElementById('mem-banner');
+  const icon   = document.getElementById('mem-icon');
+  const msg    = document.getElementById('mem-msg');
+  const sub    = document.getElementById('mem-sub');
+  const bar    = document.getElementById('mem-bar');
+
+  banner.className = 'mem-banner visible ' +
+    (level==='critical' ? 'mem-banner-crit' : 'mem-banner-warn');
+  icon.textContent = level==='critical' ? '⛔' : '⚠';
+  msg.textContent  = level==='critical'
+    ? `Memory critical — ${used_mb}MB of ${total_mb}MB used (${pct}%)`
+    : `Memory pressure — ${used_mb}MB of ${total_mb}MB used (${pct}%)`;
+  sub.textContent  = level==='critical'
+    ? 'Gather stopped to protect system stability. Download what was collected, then run on a machine with more RAM.'
+    : 'Gather continuing — watch closely. If this gets worse, stop and download what you have.';
+  bar.style.width      = pct+'%';
+  bar.style.background = level==='critical' ? 'var(--red)' : 'var(--amber)';
+}
+
+// ── RESET ─────────────────────────────────────────────────
+async function resetAll(){
+  const tok=getTok();
+  if(tok) await fetch(`/api/session?tok=${encodeURIComponent(tok)}`,{method:'DELETE'}).catch(()=>{});
+  if(SSE){SSE.close();SSE=null;}
+  clearSession();
+  ['preview','license','health'].forEach(t=>document.getElementById('tab-'+t).style.display='none');
+  document.getElementById('reset-btn').style.display='none';
+  document.getElementById('dl-card').style.display='none';
+  document.getElementById('prog-section').classList.remove('visible');
+  document.getElementById('log-box').innerHTML='';
+  document.getElementById('prog-fill').style.width='0%';
+  document.getElementById('gather-btn').disabled=false;
+  hideAlert('conn-alert');
+  switchTab('gather');
+}
+
+// ── RESTORE ON REFRESH ────────────────────────────────────
+(async function restoreOnLoad(){
+  if(!hasTok()) return;
+  // Verify token still valid on server
+  try{
+    const r=await fetch(`/api/summary?tok=${encodeURIComponent(getTok())}`);
+    if(!r.ok){clearSession();return;}
+    const counts=await r.json();
+    if(!Object.values(counts).some(v=>v>0)){clearSession();return;}
+    setSummary(counts);
+    const total=Object.values(counts).reduce((a,b)=>a+b,0);
+    document.getElementById('preview-count').textContent=total;
+    document.getElementById('dl-card').style.display='block';
+    // On restore: show fill as complete green but skip animation
+    const fill = document.getElementById('prog-fill');
+    fill.style.width='100%';
+    fill.classList.add('complete');
+    document.getElementById('prog-section').classList.add('visible');
+    appendLog(`✓ Session restored — ${total.toLocaleString()} records available.`,'done');
+    // Show success banner on restore — but no dots (they were already cleared)
+    const banner = document.getElementById('success-banner');
+    document.getElementById('success-title').textContent =
+      `Session restored — ${total.toLocaleString()} records available`;
+    banner.classList.add('visible');
+    unlockTabs();
+    // On restore, tabs were already visited — clear dots immediately
+    ['preview','license','health'].forEach(t=>clearDot(t));
+  }catch(_){clearSession();}
+})();
+
+// ── CLEANUP ON TAB CLOSE ──────────────────────────────────
+// Best-effort: ask server to evict session when tab is closing
+window.addEventListener('beforeunload',()=>{
+  const tok=getTok();
+  if(tok && navigator.sendBeacon){
+    // sendBeacon works even during page unload
+    navigator.sendBeacon(`/api/session?tok=${encodeURIComponent(tok)}`,new Blob([''],{type:'text/plain'}));
+    clearSession();
+  }
+});
+
+// ── UTILS ─────────────────────────────────────────────────
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function friendlyCol(c){return c.split('.').pop().replace(/([A-Z])/g,' $1').trim();}
+document.getElementById('inp-token').addEventListener('keydown',e=>{if(e.key==='Enter')testConn();});
+</script>
+</body>
+</html>

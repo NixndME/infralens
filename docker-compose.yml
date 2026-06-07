@@ -1,0 +1,11 @@
+version: "3.9"
+services:
+  infralens:
+    image: nixndme/infralens:latest
+    build: .
+    container_name: infralens
+    ports:
+      - "8743:8743"
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1
